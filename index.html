@@ -6,6 +6,7 @@
 <title>The Binding of Isaac: Repentance+ – unofficial browser port (mirror)</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <script type="module" src="./offline.js"></script>
+<script src="./drive-sync.js"></script>
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Play The Binding of Isaac: Repentance+ in a browser tab, nothing to install. An unofficial fan port with mods, gamepad and touch controls; mirror of tboi.online.">
 <link rel="canonical" href="https://tboi.online/">
@@ -80,6 +81,8 @@
   #streaming { font-variant-numeric: tabular-nums; }
   /* opt-in chrome: ?stats=1 shows the live status line, ?saves=1 the saves button */
   #fps { position: fixed; left: 6px; top: 4px; z-index: 3; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 3px #000; }
+  #drive-btn { position: fixed; left: 50%; top: calc(4px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 4; font-size: 12px; padding: 2px 10px; opacity: .85; max-width: 90vw; }
+  html.isaac-touch #drive-btn { min-height: 36px; }
   #saves-btn { position: fixed; right: 6px; top: 4px; z-index: 3; font-size: 12px; padding: 2px 8px; opacity: .7; }
   #error { position: absolute; left: 4%; right: 4%; bottom: 4%; max-height: 60%; overflow: auto; background: rgba(33, 27, 23, .97); border: 1px solid var(--err); border-radius: 6px; padding: 10px 12px; box-sizing: border-box; }
   #error h3 { margin: 0 0 6px; font-size: 14px; color: var(--err); }
@@ -1051,8 +1054,11 @@ function isaacRecipeDecode(src, vorbis) {
   // The page's modules import each other by relative path. Inline, each one is a
   // blob URL, and a blob's imports do not resolve relative to the page -- so the
   // sources are rewritten to import from the map before they are turned into blobs.
-  var src = window.__isaacModules, url = {};
   if (new URLSearchParams(location.search).get('offline') === '1') return;
+  // a newer save on Google Drive is pulled into the store before the boot reads it (drive-sync.js)
+  (window.isaacDriveReady || Promise.resolve()).then(start);
+  function start() {
+  var src = window.__isaacModules, url = {};
   var order = ["boot.mjs","gamepad.mjs","menu_overlay.mjs","zip.mjs","mod_browser.mjs","mods.mjs","touch_input.mjs","touch_game.mjs","touch_controls.mjs","boot_web.mjs","play.mjs"];
   for (var i = 0; i < order.length; i++) {
     var name = order[i];
@@ -1065,6 +1071,7 @@ function isaacRecipeDecode(src, vorbis) {
   s.type = 'module';
   s.src = url['play.mjs'];
   document.body.appendChild(s);
+  }
 })();
 </script>
 </body>

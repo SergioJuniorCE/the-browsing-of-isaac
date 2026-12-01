@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const shellCache = 'isaac-offline-shell-v1:' + scope;
 const dataCache = 'isaac-offline-data:' + scope;
-const shell = ['./', './offline.js', './manifest.webmanifest', './app-icon.svg', './apple-touch-icon.png', './favicon.ico']
+const shell = ['./', './offline.js', './drive-sync.js', './manifest.webmanifest', './app-icon.svg', './apple-touch-icon.png', './favicon.ico']
   .map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
