@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Binding of Isaac: Repentance+ – unofficial browser port (mirror)</title>
 <link rel="manifest" href="./manifest.webmanifest">
+<script type="module" src="./offline.js"></script>
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Play The Binding of Isaac: Repentance+ in a browser tab, nothing to install. An unofficial fan port with mods, gamepad and touch controls; mirror of tboi.online.">
 <link rel="canonical" href="https://tboi.online/">
@@ -63,6 +64,7 @@
   #overlay .note { color: #a6a099; font: 12px/1.4 system-ui, sans-serif; max-width: 40em; text-align: center; }
   #overlay #status { width: 118px; height: 17px; font-size: 0; background: center / 118px 17px no-repeat url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHYAAAARCAYAAAAIVljzAAAD7UlEQVR42tVZ0XGjMBB9vsl/1EHoAK4CkwpiVxCnAnMVhFRgUsGRCg5XEFxBoALjz/zhCnIft8zs7KyERGLHpxnPYJDEat++p9Uye9+/xQBqABWAB0xr1wAWACJ2r6F5jxPmu6fxLS6vXQMo6boC8GLpkwJI6H9Hvjicy8grAAUAQ8A8TFhkRj+jPO9p/qeAOX8DWJEjbhXAVyJ4GotzASCmdaXKs5oc/gLglfVZOeYDrXVB10Mw8/U9OvxR05jjqYGdve/fPvj/gLExRW7i0bcB8NOj35wWPzTDnLCmIIElgFYAtuL+h8c7V4yBw1yRw/mPAHL2vwKwpOs/DHRb4/1P1n4ojvVlai1A7WnBBV3zlgDYBEgcH8eZYmuGHHavOHHMyRUFHp+rCPDhMHYjQK0ZoxPmE3MOKf4xcVwpDOxJyp4A/KLFZALgDMDNiMRF4l4qmLUQNsggKgW4S1KhmVCClO4tiZmdwmJbIKaKvN6IwCtpG9nSvtqycd13AGs8JXihOIInOkcAzwQUZ0M+IomycaB3AsSOBRFnZmEJoMiDdTLQ7kd80ZNdmbinqUtLwfTwHcD67JcLRc62lr5H0d+2/9xZHB+NsGV4x5KBYzyCRM7TOZQpdthQKX4rz5EcnUKKUyWyXe0gFCH2CJbOI9CkHcUn/NAJ9nZCaq/p+sayhycj7P8vgDViEYdPjNdAKpnDDHNqCDihbSdUKxP2loqdPVMqc2nAXk0YIzPhz7a1kMlOzLtg58o0gMFTWDvYsaXg4ufVtVi7LeNuWZacCBVoRBBdFLChyZYrE94r+2iuyPTLF9hSj4DPgZ0Ta1M2by4CrnKs1wjWp+c+y06R4kqw9y5wT+48M9UxJibiDLwSIIa2WskNchE4kSLDUrlSzwQ0vjRgCyVzXDuitxCgHiwg9zTXwBSe5c4dDB2qVSH7nBk58gwAPluCpHQEe07rymlsqbBd2nCHf2XNV6pexcqpIej5lYUdhjEiFUAUQtaGSk1GC+zFscNYZHauHEFawSBuw06RU62EJ48bMY2JxJk5ofWUNHdjUZJMCZRS2T5WbGxN955YHmEUX+8ssm5EnTz4uQasS0oi9tFAlhSjkaNPLfbKXDxrHQwaqlqNxzGJ27Cx2GRE0T8iJekVAFqyNWfvaC2ynbNtosLXHL8mPZ9aUjySY+oA+b517J2Zx14+ZKudI3ASwVafgotPQsSDKnP0KTzeVY9sb7WSQAY/n73v34ZPVp3DaRH9hkL/s9D3odidUp9GFNm1s+6G2CLng8K4mgVGTGMMe1dl+XZ7R4uOlASpYWOP7LNgKWQytM2ZCqQKIB2rc29PlTz9BZeOJyiq4il5AAAAAElFTkSuQmCC"); image-rendering: pixelated; max-width: none; }
   #overlay #status:empty { display: none; }
+  #offline-play { color: var(--load); }
   #overlay.stats #status { width: auto; height: auto; font-size: 12px; background: none; }
   #stages { display: grid; grid-template-columns: max-content minmax(160px, 28vw) max-content; gap: 6px 12px; align-items: center; font-variant-numeric: tabular-nums; }
   #stages .name { text-align: right; color: var(--dim); }
@@ -158,6 +160,9 @@
         <span class="name" id="n-boot">host boot</span><progress id="p-boot" max="1" value="0"></progress><span class="bytes" id="b-boot"></span>
       </div>
       <div id="status" class="note">Loading...</div>
+      <button id="offline-download" type="button" hidden>Download for offline play</button>
+      <div id="offline-status" class="note" role="status"></div>
+      <a id="offline-play" href="./" hidden>Play</a>
       <button id="play" type="button" aria-label="Play" hidden><img width="51" height="18" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADMAAAASCAYAAAD2Uea5AAACB0lEQVR42t1XwXHCQAxce/jjVBBSAe4glwogFcT8MxNTAaSC0AF2BzCTf0wFmApsnvxMBclHNyOEDsfG5BG97mTfnVZaSXfeodjiH8g9gKhHkxGAMYABzSsAOYASwArAUdlgCCCj75MrjXmh83ZMtyR7FgDWNWsTAPAOxXYGYF5zWEL/7JnuC4Ah4HdXAFkCiMgxT0z/Lc7XHPYBILYT71BsCxaRS1LRwlQ5zGsJ5JFAWAkYCyxIF6ATIADgE5Ws5ES3hdDbgxIyQDOqqfQtPZiEbDwnB1qJAMwYtWKxNpJgQuLnFMADbSBBjTtK2lhhhGHjvYiMBbhUnLAAkPqKsX02Tglg5fAej1pTiRSdBLdW8jlS8nmq0UwzNhD/VIoRYUMgI0eearp3JRJqHvUcuTGikBvF0FUHFJNULQmIyykTJSpnFU4Ds6op0WkHYIzY01bKgGiu9bWcjTOtVPuid7hKckIGTDoA8iboVAqHugpMbV72GOqQecp6a9fxtUPraXOFgmlNXhptc595h3tqcwMg+GVzNm0j4yt8NDe8EJYKfWM6M2dGt2nCJzTrIqEDRgcjQHyKyBgR/Uys3bQFk3UAxtTQ61UYvrtQrQz1l0ZiaXZkm1V/8P6IFd2qpglXDuBnkbFVJfnFc4B71yilVUZkwCrjkPbXisuR7lixw9hneoQFruL0A42dhcErZ9jvAAAAAElFTkSuQmCC"></button>
       <div id="streaming" class="note" hidden></div>
     </div>
@@ -1047,6 +1052,7 @@ function isaacRecipeDecode(src, vorbis) {
   // blob URL, and a blob's imports do not resolve relative to the page -- so the
   // sources are rewritten to import from the map before they are turned into blobs.
   var src = window.__isaacModules, url = {};
+  if (new URLSearchParams(location.search).get('offline') === '1') return;
   var order = ["boot.mjs","gamepad.mjs","menu_overlay.mjs","zip.mjs","mod_browser.mjs","mods.mjs","touch_input.mjs","touch_game.mjs","touch_controls.mjs","boot_web.mjs","play.mjs"];
   for (var i = 0; i < order.length; i++) {
     var name = order[i];
